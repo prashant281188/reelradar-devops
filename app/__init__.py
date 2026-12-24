@@ -43,7 +43,6 @@ def create_app(config_name=None, test_config=None):
 
     # Import models before migrations inspect the metadata.
     from . import models  # noqa: F401
-
     from .routes import main
 
     app.register_blueprint(main)
