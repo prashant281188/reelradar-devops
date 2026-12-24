@@ -1,3 +1,4 @@
+
 import os
 
 import click
@@ -34,8 +35,8 @@ def create_app(config_name=None, test_config=None):
 
     if not app.config.get("SQLALCHEMY_DATABASE_URI"):
         app.config["SQLALCHEMY_DATABASE_URI"] = (
-            "sqlite:///" +
-            os.path.join(app.instance_path, "reelradar.sqlite3")
+            "sqlite:///"
+            + os.path.join(app.instance_path, "reelradar.sqlite3")
         )
 
     db.init_app(app)
@@ -43,9 +44,11 @@ def create_app(config_name=None, test_config=None):
 
     # Import models before migrations inspect the metadata.
     from . import models  # noqa: F401
+    from .api import api
     from .routes import main
 
     app.register_blueprint(main)
+    app.register_blueprint(api)
 
     @app.cli.command("seed-db")
     def seed_db_command():

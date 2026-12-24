@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<meta
+			name="theme-color"
+			content="#090b12"
+		/>
+		<title>Movie profile — ReelRadar</title>
+		<link
+			rel="stylesheet"
+			href="css/style.css"
+		/>
+		<script
+			src="js/app.js"
+			defer
+		></script>
+	</head>
+	<body data-page="movie">
+		<div class="ambient ambient-one"></div>
+		<div class="ambient ambient-two"></div>
+
+		<div class="app-shell">
+			<header class="topbar">
+				<a
+					class="brand"
+					href="index.html"
+				>
+					<span class="brand-mark"
+						><span></span><span></span><span></span
+					></span>
+					<span>reel<span class="brand-accent">radar</span></span>
+				</a>
+				<nav
+					class="main-nav"
+					aria-label="Main navigation"
+				>
+					<a
+						class="nav-link"
+						href="index.html"
+						>Discover</a
+					>
+					<a
+						class="nav-link"
+						href="watchlist.html"
+						>My watchlist</a
+					>
+				</nav>
+				<div class="topbar-actions">
+					<span class="environment-pill"><i></i>FRONTEND</span>
+					<button
+						class="mobile-menu"
+						type="button"
+						aria-label="Toggle navigation"
+						aria-expanded="false"
+					>
+						<span></span><span></span>
+					</button>
+				</div>
+			</header>
+
+			<main class="detail-page">
+				<div
+					id="status-message"
+					class="flash-messages"
+					role="status"
+					aria-live="polite"
+				></div>
+				<a
+					class="back-link"
+					href="index.html"
+					>← Back to discover</a
+				>
+				<div
+					id="movie-detail"
+					aria-live="polite"
+				>
+					<p class="page-intro">Loading movie details...</p>
+				</div>
+			</main>
+
+			<footer class="footer">
+				<a
+					class="brand footer-brand"
+					href="index.html"
+				>
+					<span class="brand-mark"
+						><span></span><span></span><span></span
+					></span>
+					<span>reel<span class="brand-accent">radar</span></span>
+				</a>
+				<span>Made for the love of stories.</span>
+				<span class="environment-pill"><i></i>FRONTEND</span>
+			</footer>
+		</div>
+	</body>
+</html>

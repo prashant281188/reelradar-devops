@@ -1,3 +1,4 @@
+
 import os
 
 
@@ -19,6 +20,11 @@ class BaseConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
 
+    FRONTEND_ORIGIN = os.getenv(
+        "FRONTEND_ORIGIN",
+        "http://localhost:8080",
+    )
+
     DEBUG = False
     TESTING = False
 
@@ -39,6 +45,7 @@ class TestingConfig(BaseConfig):
     TESTING = True
     SECRET_KEY = "test-only-secret"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    FRONTEND_ORIGIN = "http://localhost:8080"
 
 
 CONFIG_BY_NAME = {
