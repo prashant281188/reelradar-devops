@@ -15,7 +15,10 @@ class BaseConfig:
         "SECRET_KEY",
         "local-development-only-change-me",
     )
-    DATABASE_PATH = os.getenv("DATABASE_PATH")
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+
     DEBUG = False
     TESTING = False
 
@@ -35,7 +38,7 @@ class ProductionConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     TESTING = True
     SECRET_KEY = "test-only-secret"
-    DATABASE_PATH = ":memory:"
+    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
 CONFIG_BY_NAME = {

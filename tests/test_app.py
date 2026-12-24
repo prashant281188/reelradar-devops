@@ -1,22 +1,33 @@
 import pytest
 
 from app import create_app
-from app.db import init_db, seed_db
+from app.db import db
+from app.models import Movie, WatchlistEntry, seed_movies
 
 
 @pytest.fixture()
 def app(tmp_path):
-    app = create_app("testing")
-    app.config.update(
-        DATABASE_PATH=str(tmp_path / "test-reelradar.sqlite3"),
-        TESTING=True,
+    database_file = tmp_path / "test-reelradar.sqlite3"
+
+    app = create_app(
+        "testing",
+        {
+            "SQLALCHEMY_DATABASE_URI": (
+                f"sqlite:///{database_file}"
+            ),
+            "TESTING": True,
+        },
     )
 
     with app.app_context():
-        init_db()
-        seed_db()
+        db.create_all()
+        seed_movies()
 
     yield app
+
+    with app.app_context():
+        db.session.remove()
+        db.drop_all()
 
 
 @pytest.fixture()
@@ -104,10 +115,31 @@ def test_remove_movie_from_watchlist(client):
 
 def test_duplicate_watchlist_add_is_safe(client):
     client.post("/watchlist/1/add")
-    response = client.post(
-        "/watchlist/1/add",
-        follow_redirects=True,
-    )
+    client.post("/watchlist/1/add")
+
+    with client.application.app_context():
+        count = db.session.execute(
+            db.select(db.func.count(WatchlistEntry.id))
+        ).scalar_one()
+
+        assert count == 1
+
+
+def test_seed_is_idempotent(app):
+    with app.app_context():
+        inserted = seed_movies()
+
+        assert inserted == 0
+
+        count = db.session.execute(
+            db.select(db.func.count(Movie.id))
+        ).scalar_one()
+
+        assert count == 8
+
+
+def test_database_health_check(client):
+    response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.data.count(b"The Last Horizon") >= 1
+    assert response.get_json()["status"] == "ok"
