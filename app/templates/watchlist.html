@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}My Watchlist — ReelRadar{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.home') }}">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>reel<span class="brand-accent">radar</span></span>
+    </a>
+    <nav class="main-nav">
+      <a class="nav-link" href="{{ url_for('main.home') }}">Discover</a>
+      <a class="nav-link active" href="{{ url_for('main.watchlist') }}">My watchlist</a>
+    </nav>
+    <span class="environment-pill"><i></i>{{ app_env|upper }}</span>
+  </header>
+
+  <main class="watchlist-page">
+    <div class="eyebrow"><span class="eyebrow-line"></span> YOUR COLLECTION</div>
+    <h1>My <span>watchlist.</span></h1>
+    <p class="page-intro">All the stories you've saved for another day.</p>
+
+    {% if movies %}
+      <div class="movie-grid">
+        {% for movie in movies %}
+          <article class="movie-card">
+            <a class="movie-card-link"
+               href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">
+              <div class="poster {{ movie.art }}">
+                <span class="poster-tag">{{ movie.tag }}</span>
+                <div class="poster-graphic">
+                  <div class="graphic-orb"></div>
+                  <div class="graphic-horizon"></div>
+                  <div class="graphic-stars">✦　·　✧</div>
+                </div>
+                <span class="poster-wordmark">{{ movie.title }}</span>
+              </div>
+              <div class="movie-info">
+                <div class="movie-title-row">
+                  <h3>{{ movie.title }}</h3>
+                  <span class="rating">★ {{ "%.1f"|format(movie.rating) }}</span>
+                </div>
+                <p>{{ movie.year }} <span class="meta-dot">·</span>
+                  {{ movie.genre }}</p>
+              </div>
+            </a>
+            <form method="post"
+                  action="{{ url_for('main.remove_from_watchlist', movie_id=movie.id) }}">
+              <button class="watchlist-button" type="submit">
+                − Remove from watchlist
+              </button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-symbol">✳</span>
+        <h3>Your watchlist is waiting</h3>
+        <p>Explore the catalogue and save a few films for later.</p>
+        <a class="button button-primary" href="{{ url_for('main.home') }}">
+          Discover movies
+        </a>
+      </div>
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="{{ url_for('main.home') }}">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>reel<span class="brand-accent">radar</span></span>
+    </a>
+    <span>Made for the love of stories.</span>
+    <span class="environment-pill"><i></i>{{ app_env|upper }} ENVIRONMENT</span>
+  </footer>
+</div>
+{% endblock %}

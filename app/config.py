@@ -3,13 +3,19 @@ import os
 
 def env_bool(name, default=False):
     value = os.getenv(name)
+
     if value is None:
         return default
+
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 class BaseConfig:
-    SECRET_KEY = os.getenv("SECRET_KEY", "local-development-only-change-me")
+    SECRET_KEY = os.getenv(
+        "SECRET_KEY",
+        "local-development-only-change-me",
+    )
+    DATABASE_PATH = os.getenv("DATABASE_PATH")
     DEBUG = False
     TESTING = False
 
@@ -29,6 +35,7 @@ class ProductionConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     TESTING = True
     SECRET_KEY = "test-only-secret"
+    DATABASE_PATH = ":memory:"
 
 
 CONFIG_BY_NAME = {

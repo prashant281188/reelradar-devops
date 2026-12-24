@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — ReelRadar{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.home') }}">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>reel<span class="brand-accent">radar</span></span>
+    </a>
+    <nav class="main-nav">
+      <a class="nav-link" href="{{ url_for('main.home') }}">Discover</a>
+      <a class="nav-link" href="{{ url_for('main.watchlist') }}">My watchlist</a>
+    </nav>
+    <span class="environment-pill"><i></i>{{ app_env|upper }}</span>
+  </header>
+
+  <main class="detail-page">
+    <a class="back-link" href="{{ url_for('main.home') }}">← Back to discover</a>
+
+    <section class="detail-layout">
+      <div class="detail-poster poster {{ movie.art }}">
+        <span class="poster-tag">{{ movie.tag }}</span>
+        <div class="poster-graphic">
+          <div class="graphic-orb"></div>
+          <div class="graphic-horizon"></div>
+          <div class="graphic-stars">✦　·　✧</div>
+        </div>
+        <span class="poster-wordmark">{{ movie.title }}</span>
+      </div>
+
+      <div class="detail-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> MOVIE PROFILE</div>
+        <h1>{{ movie.title }}</h1>
+        <div class="detail-meta">
+          <span>{{ movie.year }}</span>
+          <span>{{ movie.genre }}</span>
+          <span class="rating">★ {{ "%.1f"|format(movie.rating) }}</span>
+        </div>
+        <p class="detail-description">{{ movie.description }}</p>
+
+        <form method="post"
+              action="{{ url_for('main.remove_from_watchlist' if saved else 'main.add_to_watchlist', movie_id=movie.id) }}">
+          <button class="button button-primary" type="submit">
+            {% if saved %}✓ Remove from watchlist{% else %}+ Add to watchlist{% endif %}
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="{{ url_for('main.home') }}">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>reel<span class="brand-accent">radar</span></span>
+    </a>
+    <span>Made for the love of stories.</span>
+    <span class="environment-pill"><i></i>{{ app_env|upper }} ENVIRONMENT</span>
+  </footer>
+</div>
+{% endblock %}
