@@ -29,3 +29,29 @@ instance/
 build/
 dist/
 *.egg-info/
+
+
+# Local environment configuration
+.env
+.env.*
+
+# Allow the example configuration to be committed
+!.env.example
+
+# Local application data
+instance/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Test and coverage output
+.coverage
+htmlcov/
+
+# IDE and OS files
+.DS_Store
+.vscode/
+.idea/

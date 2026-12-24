@@ -13,7 +13,8 @@ from flask import (
     url_for,
 )
 
-from .db import get_db
+from .db import db
+from .models import Movie, WatchlistEntry
 
 main = Blueprint("main", __name__)
 
@@ -27,10 +28,7 @@ def get_session_id():
 
 
 def get_movie_or_404(movie_id):
-    movie = get_db().execute(
-        "SELECT * FROM movies WHERE id = ?",
-        (movie_id,),
-    ).fetchone()
+    movie = db.session.get(Movie, movie_id)
 
     if movie is None:
         abort(404)
@@ -40,45 +38,46 @@ def get_movie_or_404(movie_id):
 
 @main.get("/")
 def home():
-    db = get_db()
-
     query = request.args.get("q", "").strip()
     selected_genre = request.args.get("genre", "").strip()
 
-    sql = "SELECT * FROM movies WHERE 1 = 1"
-    params = []
+    statement = db.select(Movie)
 
     if query:
-        sql += " AND title LIKE ?"
-        params.append(f"%{query}%")
+        statement = statement.where(
+            Movie.title.ilike(f"%{query}%")
+        )
 
     if selected_genre:
-        sql += " AND genre = ?"
-        params.append(selected_genre)
+        statement = statement.where(
+            Movie.genre == selected_genre
+        )
 
-    sql += " ORDER BY rating DESC, title ASC"
+    statement = statement.order_by(
+        Movie.rating.desc(),
+        Movie.title.asc(),
+    )
 
-    movies = db.execute(sql, params).fetchall()
+    movies = db.session.execute(statement).scalars().all()
 
-    genres = db.execute(
-        "SELECT DISTINCT genre FROM movies ORDER BY genre"
-    ).fetchall()
+    genres = db.session.execute(
+        db.select(Movie.genre)
+        .distinct()
+        .order_by(Movie.genre)
+    ).scalars().all()
 
-    watchlist_rows = db.execute(
-        """
-        SELECT movie_id
-        FROM watchlist
-        WHERE session_id = ?
-        """,
-        (get_session_id(),),
-    ).fetchall()
-
-    watchlist_ids = {row["movie_id"] for row in watchlist_rows}
+    watchlist_ids = set(
+        db.session.execute(
+            db.select(WatchlistEntry.movie_id).where(
+                WatchlistEntry.session_id == get_session_id()
+            )
+        ).scalars().all()
+    )
 
     return render_template(
         "index.html",
         movies=movies,
-        genres=genres,
+        genres=[{"genre": genre} for genre in genres],
         query=query,
         selected_genre=selected_genre,
         watchlist_ids=watchlist_ids,
@@ -90,14 +89,12 @@ def home():
 def movie_detail(movie_id):
     movie = get_movie_or_404(movie_id)
 
-    saved = get_db().execute(
-        """
-        SELECT 1
-        FROM watchlist
-        WHERE session_id = ? AND movie_id = ?
-        """,
-        (get_session_id(), movie_id),
-    ).fetchone() is not None
+    saved = db.session.execute(
+        db.select(WatchlistEntry.id).where(
+            WatchlistEntry.session_id == get_session_id(),
+            WatchlistEntry.movie_id == movie_id,
+        )
+    ).scalar_one_or_none() is not None
 
     return render_template(
         "movie_detail.html",
@@ -109,19 +106,19 @@ def movie_detail(movie_id):
 
 @main.get("/watchlist")
 def watchlist():
-    db = get_db()
+    statement = (
+        db.select(Movie)
+        .join(
+            WatchlistEntry,
+            Movie.id == WatchlistEntry.movie_id,
+        )
+        .where(
+            WatchlistEntry.session_id == get_session_id()
+        )
+        .order_by(WatchlistEntry.created_at.desc())
+    )
 
-    movies = db.execute(
-        """
-        SELECT movies.*
-        FROM movies
-        INNER JOIN watchlist
-            ON movies.id = watchlist.movie_id
-        WHERE watchlist.session_id = ?
-        ORDER BY watchlist.created_at DESC
-        """,
-        (get_session_id(),),
-    ).fetchall()
+    movies = db.session.execute(statement).scalars().all()
 
     return render_template(
         "watchlist.html",
@@ -134,52 +131,77 @@ def watchlist():
 def add_to_watchlist(movie_id):
     get_movie_or_404(movie_id)
 
-    db = get_db()
-    db.execute(
-        """
-        INSERT INTO watchlist (session_id, movie_id)
-        VALUES (?, ?)
-        ON CONFLICT(session_id, movie_id) DO NOTHING
-        """,
-        (get_session_id(), movie_id),
-    )
-    db.commit()
+    session_id = get_session_id()
+
+    existing = db.session.execute(
+        db.select(WatchlistEntry).where(
+            WatchlistEntry.session_id == session_id,
+            WatchlistEntry.movie_id == movie_id,
+        )
+    ).scalar_one_or_none()
+
+    if existing is None:
+        db.session.add(
+            WatchlistEntry(
+                session_id=session_id,
+                movie_id=movie_id,
+            )
+        )
+        db.session.commit()
 
     flash("Added to your watchlist.", "success")
-    return redirect(request.referrer or url_for("main.home"))
+
+    return redirect(
+        request.referrer or url_for("main.home")
+    )
 
 
 @main.post("/watchlist/<int:movie_id>/remove")
 def remove_from_watchlist(movie_id):
-    db = get_db()
-    db.execute(
-        """
-        DELETE FROM watchlist
-        WHERE session_id = ? AND movie_id = ?
-        """,
-        (get_session_id(), movie_id),
-    )
-    db.commit()
+    entry = db.session.execute(
+        db.select(WatchlistEntry).where(
+            WatchlistEntry.session_id == get_session_id(),
+            WatchlistEntry.movie_id == movie_id,
+        )
+    ).scalar_one_or_none()
+
+    if entry is not None:
+        db.session.delete(entry)
+        db.session.commit()
 
     flash("Removed from your watchlist.", "success")
-    return redirect(request.referrer or url_for("main.watchlist"))
+
+    return redirect(
+        request.referrer or url_for("main.watchlist")
+    )
 
 
 @main.get("/health")
 def health():
     """Check application and database availability."""
     try:
-        get_db().execute("SELECT 1").fetchone()
+        db.session.execute(db.text("SELECT 1"))
     except Exception:
-        current_app.logger.exception("Database health check failed")
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Database health check failed"
+        )
+
         return jsonify(
             status="error",
             application="reelradar",
-            environment=current_app.config.get("APP_ENV", "development"),
+            environment=current_app.config.get(
+                "APP_ENV",
+                "development",
+            ),
         ), 503
 
     return jsonify(
         status="ok",
         application="reelradar",
-        environment=current_app.config.get("APP_ENV", "development"),
+        environment=current_app.config.get(
+            "APP_ENV",
+            "development",
+        ),
     ), 200
