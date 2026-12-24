@@ -1,0 +1,11 @@
+# Added now so the repository is ready for Day 4; Dockerfile comes later.
+.git
+.github
+.venv
+venv
+__pycache__
+.pytest_cache
+.env
+*.pyc
+.DS_Store
+docs/screenshots

@@ -1,0 +1,39 @@
+import os
+
+
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+class BaseConfig:
+    SECRET_KEY = os.getenv("SECRET_KEY", "local-development-only-change-me")
+    DEBUG = False
+    TESTING = False
+
+
+class DevelopmentConfig(BaseConfig):
+    DEBUG = env_bool("DEBUG", True)
+
+
+class StagingConfig(BaseConfig):
+    DEBUG = False
+
+
+class ProductionConfig(BaseConfig):
+    DEBUG = False
+
+
+class TestingConfig(BaseConfig):
+    TESTING = True
+    SECRET_KEY = "test-only-secret"
+
+
+CONFIG_BY_NAME = {
+    "development": DevelopmentConfig,
+    "staging": StagingConfig,
+    "production": ProductionConfig,
+    "testing": TestingConfig,
+}
