@@ -1,0 +1,8 @@
+global:
+  environment: prod
+
+backend:
+  replicas: 2
+
+frontend:
+  replicas: 2

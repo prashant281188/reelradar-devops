@@ -1,0 +1,8 @@
+global:
+  environment: dev
+
+backend:
+  replicas: 1
+
+frontend:
+  replicas: 1
