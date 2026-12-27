@@ -5,8 +5,8 @@ metadata:
   labels:
     {{- include "reelradar.labels" . | nindent 4 }}
 data:
-  APP_ENV: "production"
+  APP_ENV: {{ .Values.global.environment | quote }}
   DEBUG: "false"
-  LOG_LEVEL: "INFO"
+  LOG_LEVEL: {{ .Values.global.logLevel | default "INFO" | quote }}
   POSTGRES_DB: {{ .Values.database.name | quote }}
   POSTGRES_USER: {{ .Values.database.user | quote }}

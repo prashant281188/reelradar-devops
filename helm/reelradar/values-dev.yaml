@@ -1,5 +1,6 @@
 global:
   environment: dev
+  logLevel: DEBUG
 
 backend:
   replicas: 1
