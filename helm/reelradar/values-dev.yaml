@@ -1,6 +1,6 @@
 global:
   environment: dev
-  logLevel: DEBUG
+  logLevel: WARN
 
 backend:
   replicas: 1
