@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: reelradar-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https//github.com/prashant281188/reelradar-devops.git
+    targetRevision: feat/day-12-argocd
+    path: helm/reelradar
+    helm:
+      releaseName: reelradar
+      valueFiles:
+        - values-dev.yaml
+  destination:
+      server: https://kubernetes.default.svc
+      namespace: dev
+  syncPolicy:
+      automated:
+        prune: false
+        selfHeal: true
+      syncOptions:
+        - CreateNamespace=false
