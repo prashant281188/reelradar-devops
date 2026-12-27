@@ -1,5 +1,6 @@
 global:
   environment: staging
+  logLevel: INFO
 
 backend:
   replicas: 2

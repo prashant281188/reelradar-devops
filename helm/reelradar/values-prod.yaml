@@ -1,5 +1,6 @@
 global:
   environment: prod
+  logLevel: INFO
 
 backend:
   replicas: 2
