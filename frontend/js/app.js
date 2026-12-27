@@ -1,4 +1,3 @@
-
 const API_BASE = "";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -95,10 +94,13 @@ function posterGraphic(movie) {
       <div class="graphic-road"></div>`,
   };
 
-  return graphics[movie.art] || `
+  return (
+    graphics[movie.art] ||
+    `
     <div class="graphic-orb"></div>
     <div class="graphic-horizon"></div>
-    <div class="graphic-stars">✦　·　✧</div>`;
+    <div class="graphic-stars">✦　·　✧</div>`
+  );
 }
 
 function movieCard(movie, index) {
@@ -143,9 +145,18 @@ async function loadCatalogue(query = "", genre = "") {
     if (genre) parameters.set("genre", genre);
 
     const suffix = parameters.toString();
-    const data = await apiRequest(
-      `/api/movies${suffix ? `?${suffix}` : ""}`
+    const [data, watchlistData] = await Promise.all([
+      apiRequest(`/api/movies${suffix ? `?${suffix}` : ""}`),
+      apiRequest("/api/watchlist"),
+    ]);
+
+    const watchlistedIds = new Set(
+      watchlistData.movies.map((movie) => movie.id),
     );
+
+    data.movies.forEach((movie) => {
+      movie.watchlisted = watchlistedIds.has(movie.id);
+    });
 
     grid.innerHTML = "";
 
@@ -226,12 +237,9 @@ async function toggleWatchlist(button) {
 
     const isSaved = result.movie.watchlisted;
     button.dataset.watchlisted = String(isSaved);
-    button.textContent = isSaved
-      ? "✓ In your watchlist"
-      : "+ Add to watchlist";
+    button.textContent = isSaved ? "✓ In your watchlist" : "+ Add to watchlist";
 
     showMessage(result.message);
-
   } catch (error) {
     showMessage(`Watchlist update failed: ${error.message}`, "error");
   } finally {
@@ -256,8 +264,16 @@ async function loadMovieDetails() {
   }
 
   try {
-    const data = await apiRequest(`/api/movies/${movieId}`);
+    const [data, watchlistData] = await Promise.all([
+      apiRequest(`/api/movies/${movieId}`),
+      apiRequest("/api/watchlist"),
+    ]);
+
     const movie = data.movie;
+
+    movie.watchlisted = watchlistData.movies.some(
+      (savedMovie) => savedMovie.id === movie.id,
+    );
 
     document.title = `${movie.title} — ReelRadar`;
 
@@ -285,9 +301,11 @@ async function loadMovieDetails() {
           <button class="button button-primary" id="detail-watchlist"
                   type="button" data-movie-id="${movie.id}"
                   data-watchlisted="${movie.watchlisted}">
-            ${movie.watchlisted
-              ? "✓ Remove from watchlist"
-              : "+ Add to watchlist"}
+            ${
+              movie.watchlisted ?
+                "✓ Remove from watchlist"
+              :  "+ Add to watchlist"
+            }
           </button>
         </div>
       </section>`;
@@ -304,9 +322,10 @@ async function loadMovieDetails() {
         });
 
         button.dataset.watchlisted = String(result.movie.watchlisted);
-        button.textContent = result.movie.watchlisted
-          ? "✓ Remove from watchlist"
-          : "+ Add to watchlist";
+        button.textContent =
+          result.movie.watchlisted ?
+            "✓ Remove from watchlist"
+          :  "+ Add to watchlist";
 
         showMessage(result.message);
       } catch (error) {

@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watchlist-service
+  labels:
+    {{- include "reelradar.labels" . | nindent 4 }}
+    app: watchlist-service
+spec:
+  replicas: {{ .Values.watchlistService.replicas }}
+  selector:
+    matchLabels:
+      app: watchlist-service
+  template:
+    metadata:
+      labels:
+        app: watchlist-service
+    spec:
+      containers:
+        - name: watchlist-service
+          image: "{{ .Values.images.watchlistService.repository }}:{{ .Values.images.watchlistService.tag }}"
+          imagePullPolicy: {{ .Values.images.watchlistService.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 5002
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.existingSecret }}
+                  key: POSTGRES_PASSWORD
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.existingSecret }}
+                  key: SECRET_KEY
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://{{ .Values.database.user }}:$(POSTGRES_PASSWORD)@postgres:5432/{{ .Values.database.name }}"
+            - name: MOVIE_SERVICE_URL
+              value: "http://movie-service:5001"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.watchlistService.resources | nindent 12 }}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: watchlist-service
+  labels:
+    {{- include "reelradar.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: watchlist-service
+  ports:
+    - name: http
+      port: 5002
+      targetPort: http

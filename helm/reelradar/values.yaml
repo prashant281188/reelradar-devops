@@ -11,7 +11,17 @@ images:
 
   frontend:
     repository: reelradar-frontend
-    tag: "91ea6f5910fe25605150d00ed16a4ddf21bb4980"
+    tag: "day13"
+    pullPolicy: IfNotPresent
+
+  movieService:
+    repository: reelradar-movie-service
+    tag: "day13"
+    pullPolicy: IfNotPresent
+
+  watchlistService:
+    repository: reelradar-watchlist-service
+    tag: "day13"
     pullPolicy: IfNotPresent
 
 postgres:
@@ -41,6 +51,26 @@ frontend:
     limits:
       cpu: 250m
       memory: 128Mi
+
+movieService:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+watchlistService:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
 
 database:
   name: reelradar

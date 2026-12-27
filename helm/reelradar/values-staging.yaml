@@ -7,3 +7,9 @@ backend:
 
 frontend:
   replicas: 2
+
+movieService:
+  replicas: 2
+
+watchlistService:
+  replicas: 2
