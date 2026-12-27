@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/prashant281188/reelradar-devops.git
-    targetRevision: feat/day-12-argocd
+    targetRevision: feat/day-13-microservices
     path: helm/reelradar
     helm:
       releaseName: reelradar
