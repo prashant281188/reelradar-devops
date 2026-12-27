@@ -14,11 +14,6 @@ spec:
       valueFiles:
         - values-prod.yaml
   destination:
-      server: https://kubernetes.default.svc
-      namespace: prod
-  syncPolicy:
-      automated:
-        prune: false
-        selfHeal: true
-      syncOptions:
-        - CreateNamespace=false
+    server: https://kubernetes.default.svc
+    namespace: prod
+  # Production synchronization requires explicit approval.

@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https//github.com/prashant281188/reelradar-devops.git
+    repoURL: https://github.com/prashant281188/reelradar-devops.git
     targetRevision: feat/day-12-argocd
     path: helm/reelradar
     helm:
